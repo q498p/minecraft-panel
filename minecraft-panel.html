@@ -1,0 +1,2210 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة إدارة السيرفر</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+--bg:#0d0f14;
+--surface:#161921;
+--surface2:#1e222e;
+--surface3:#252a38;
+--border:#2a2f3f;
+--border2:#323848;
+--text:#e2e6f0;
+--text2:#8b93a8;
+--text3:#5a6070;
+--accent:#5b8def;
+--accent2:#3d6ed4;
+--success:#3ecf8e;
+--danger:#f04f5a;
+--warn:#f5a623;
+--info:#5b8def;
+--owner:#f5c842;
+--coowner:#9b59f5;
+--manager:#4a9eff;
+--admin:#3ecf8e;
+--mod:#f5a623;
+--helper:#8b93a8;
+--radius:10px;
+--radius-sm:6px;
+--shadow:0 4px 20px rgba(0,0,0,.4);
+--sidebar:260px;
+--trans:.2s ease;
+}
+html{font-size:15px;scroll-behavior:smooth}
+body{
+font-family:'IBM Plex Sans Arabic',sans-serif;
+background:var(--bg);
+color:var(--text);
+min-height:100vh;
+display:flex;
+overflow-x:hidden;
+}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--surface)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--text3)}
+
+/* ─── LOGIN ─── */
+#login-screen{
+position:fixed;inset:0;
+background:var(--bg);
+display:flex;align-items:center;justify-content:center;
+z-index:9999;
+}
+.login-card{
+background:var(--surface);
+border:1px solid var(--border);
+border-radius:16px;
+padding:48px 40px;
+width:380px;
+box-shadow:var(--shadow);
+}
+.login-logo{
+text-align:center;
+margin-bottom:32px;
+}
+.login-logo .icon{
+font-size:48px;
+display:block;
+margin-bottom:12px;
+}
+.login-logo h1{
+font-size:1.4rem;
+font-weight:700;
+color:var(--text);
+}
+.login-logo p{
+font-size:.85rem;
+color:var(--text2);
+margin-top:4px;
+}
+.form-group{margin-bottom:18px}
+.form-group label{
+display:block;
+font-size:.85rem;
+color:var(--text2);
+margin-bottom:8px;
+font-weight:500;
+}
+.form-group input,
+.form-group select,
+.form-group textarea{
+width:100%;
+background:var(--surface2);
+border:1px solid var(--border);
+border-radius:var(--radius-sm);
+color:var(--text);
+padding:10px 14px;
+font-family:inherit;
+font-size:.9rem;
+transition:border-color var(--trans);
+outline:none;
+}
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus{
+border-color:var(--accent);
+background:var(--surface3);
+}
+.form-group select option{background:var(--surface2)}
+.form-group textarea{resize:vertical;min-height:80px}
+.btn{
+display:inline-flex;
+align-items:center;
+gap:8px;
+padding:10px 20px;
+border:none;
+border-radius:var(--radius-sm);
+font-family:inherit;
+font-size:.9rem;
+font-weight:600;
+cursor:pointer;
+transition:all var(--trans);
+text-decoration:none;
+white-space:nowrap;
+}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent2)}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-danger:hover{background:#d43f4a}
+.btn-success{background:var(--success);color:#0d1a12}
+.btn-success:hover{background:#2fb87a}
+.btn-warn{background:var(--warn);color:#1a1000}
+.btn-warn:hover{background:#d98b10}
+.btn-ghost{background:transparent;color:var(--text2);border:1px solid var(--border)}
+.btn-ghost:hover{background:var(--surface2);color:var(--text)}
+.btn-full{width:100%;justify-content:center}
+.btn-sm{padding:6px 14px;font-size:.82rem}
+.btn-xs{padding:4px 10px;font-size:.78rem}
+.login-error{
+background:#2a0f12;
+border:1px solid #6b1e24;
+color:#f88;
+padding:10px 14px;
+border-radius:var(--radius-sm);
+font-size:.85rem;
+margin-bottom:16px;
+display:none;
+}
+
+/* ─── LAYOUT ─── */
+#app{display:none;width:100%;min-height:100vh}
+#sidebar{
+position:fixed;
+top:0;right:0;
+width:var(--sidebar);
+height:100vh;
+background:var(--surface);
+border-left:1px solid var(--border);
+display:flex;flex-direction:column;
+z-index:100;
+overflow-y:auto;
+}
+.sidebar-header{
+padding:20px 18px;
+border-bottom:1px solid var(--border);
+}
+.sidebar-server{
+font-size:.95rem;
+font-weight:700;
+color:var(--text);
+margin-bottom:2px;
+}
+.sidebar-ip{
+font-size:.75rem;
+color:var(--text3);
+}
+.sidebar-user{
+display:flex;
+align-items:center;
+gap:10px;
+padding:14px 18px;
+border-bottom:1px solid var(--border);
+}
+.sidebar-avatar{
+width:36px;height:36px;
+border-radius:50%;
+display:flex;align-items:center;justify-content:center;
+font-size:1.1rem;
+font-weight:700;
+flex-shrink:0;
+}
+.sidebar-uname{
+font-size:.9rem;
+font-weight:600;
+}
+.sidebar-rank{
+font-size:.75rem;
+font-weight:500;
+}
+.sidebar-nav{
+flex:1;
+padding:10px 0;
+}
+.nav-section{
+font-size:.7rem;
+font-weight:600;
+color:var(--text3);
+text-transform:uppercase;
+letter-spacing:.08em;
+padding:14px 18px 6px;
+}
+.nav-item{
+display:flex;
+align-items:center;
+gap:10px;
+padding:10px 18px;
+cursor:pointer;
+transition:background var(--trans),color var(--trans);
+border-radius:0;
+color:var(--text2);
+font-size:.88rem;
+font-weight:500;
+border-right:3px solid transparent;
+user-select:none;
+}
+.nav-item:hover{background:var(--surface2);color:var(--text)}
+.nav-item.active{
+background:rgba(91,141,239,.1);
+color:var(--accent);
+border-right-color:var(--accent);
+}
+.nav-item .nav-icon{font-size:1.1rem;width:20px;text-align:center;flex-shrink:0}
+.sidebar-footer{
+padding:14px 18px;
+border-top:1px solid var(--border);
+}
+.logout-btn{
+display:flex;
+align-items:center;
+gap:8px;
+cursor:pointer;
+color:var(--text3);
+font-size:.85rem;
+transition:color var(--trans);
+}
+.logout-btn:hover{color:var(--danger)}
+
+/* ─── MAIN ─── */
+#main{
+margin-right:var(--sidebar);
+flex:1;
+min-height:100vh;
+}
+.topbar{
+background:var(--surface);
+border-bottom:1px solid var(--border);
+padding:16px 28px;
+display:flex;
+align-items:center;
+justify-content:space-between;
+position:sticky;top:0;z-index:50;
+}
+.topbar-title{
+font-size:1.15rem;
+font-weight:700;
+}
+.topbar-actions{display:flex;align-items:center;gap:10px}
+.content{padding:28px}
+
+/* ─── CARDS ─── */
+.card{
+background:var(--surface);
+border:1px solid var(--border);
+border-radius:var(--radius);
+padding:20px;
+}
+.card-title{
+font-size:.95rem;
+font-weight:700;
+margin-bottom:16px;
+color:var(--text);
+}
+.stat-grid{
+display:grid;
+grid-template-columns:repeat(auto-fill,minmax(160px,1fr));
+gap:14px;
+margin-bottom:24px;
+}
+.stat-card{
+background:var(--surface);
+border:1px solid var(--border);
+border-radius:var(--radius);
+padding:18px;
+display:flex;
+flex-direction:column;
+gap:8px;
+position:relative;
+overflow:hidden;
+}
+.stat-card::before{
+content:'';
+position:absolute;
+top:0;right:0;
+width:3px;height:100%;
+}
+.stat-card.green::before{background:var(--success)}
+.stat-card.blue::before{background:var(--accent)}
+.stat-card.red::before{background:var(--danger)}
+.stat-card.warn::before{background:var(--warn)}
+.stat-card.purple::before{background:var(--coowner)}
+.stat-card.gold::before{background:var(--owner)}
+.stat-card.gray::before{background:var(--text3)}
+.stat-icon{font-size:1.6rem}
+.stat-value{font-size:1.8rem;font-weight:700;line-height:1}
+.stat-label{font-size:.78rem;color:var(--text2)}
+
+/* ─── TABLE ─── */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.87rem}
+thead tr{border-bottom:2px solid var(--border)}
+th{
+text-align:right;
+padding:10px 14px;
+font-size:.78rem;
+font-weight:600;
+color:var(--text2);
+text-transform:uppercase;
+letter-spacing:.05em;
+white-space:nowrap;
+}
+td{
+padding:11px 14px;
+border-bottom:1px solid var(--border);
+vertical-align:middle;
+}
+tbody tr:hover{background:var(--surface2)}
+tbody tr:last-child td{border-bottom:none}
+
+/* ─── BADGES ─── */
+.badge{
+display:inline-flex;
+align-items:center;
+gap:4px;
+padding:3px 9px;
+border-radius:20px;
+font-size:.75rem;
+font-weight:600;
+}
+.badge-owner{background:rgba(245,200,66,.15);color:var(--owner)}
+.badge-coowner{background:rgba(155,89,245,.15);color:var(--coowner)}
+.badge-manager{background:rgba(74,158,255,.15);color:var(--manager)}
+.badge-admin{background:rgba(62,207,142,.15);color:var(--admin)}
+.badge-mod{background:rgba(245,166,35,.15);color:var(--mod)}
+.badge-helper{background:rgba(139,147,168,.15);color:var(--helper)}
+.badge-success{background:rgba(62,207,142,.15);color:var(--success)}
+.badge-danger{background:rgba(240,79,90,.15);color:var(--danger)}
+.badge-warn{background:rgba(245,166,35,.15);color:var(--warn)}
+.badge-info{background:rgba(91,141,239,.15);color:var(--info)}
+.badge-gray{background:rgba(139,147,168,.15);color:var(--text2)}
+
+/* ─── MODAL ─── */
+.modal-overlay{
+position:fixed;inset:0;
+background:rgba(0,0,0,.7);
+display:flex;align-items:center;justify-content:center;
+z-index:999;
+padding:20px;
+}
+.modal{
+background:var(--surface);
+border:1px solid var(--border);
+border-radius:var(--radius);
+width:100%;
+max-width:500px;
+max-height:90vh;
+overflow-y:auto;
+box-shadow:var(--shadow);
+}
+.modal-header{
+padding:20px 24px 16px;
+border-bottom:1px solid var(--border);
+display:flex;
+align-items:center;
+justify-content:space-between;
+}
+.modal-header h3{font-size:1rem;font-weight:700}
+.modal-close{
+background:none;border:none;
+cursor:pointer;
+color:var(--text3);
+font-size:1.3rem;
+line-height:1;
+transition:color var(--trans);
+}
+.modal-close:hover{color:var(--text)}
+.modal-body{padding:20px 24px}
+.modal-footer{
+padding:16px 24px;
+border-top:1px solid var(--border);
+display:flex;
+gap:10px;
+justify-content:flex-end;
+}
+
+/* ─── TOAST ─── */
+#toast-container{
+position:fixed;
+bottom:24px;
+left:24px;
+z-index:9998;
+display:flex;
+flex-direction:column;
+gap:10px;
+}
+.toast{
+background:var(--surface2);
+border:1px solid var(--border);
+border-radius:var(--radius-sm);
+padding:12px 18px;
+font-size:.88rem;
+min-width:260px;
+box-shadow:var(--shadow);
+display:flex;
+align-items:center;
+gap:10px;
+animation:slideUp .3s ease;
+border-right:4px solid;
+}
+.toast.success{border-right-color:var(--success)}
+.toast.error{border-right-color:var(--danger)}
+.toast.warn{border-right-color:var(--warn)}
+.toast.info{border-right-color:var(--info)}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+/* ─── SEARCH / FILTER BAR ─── */
+.filter-bar{
+display:flex;
+gap:10px;
+flex-wrap:wrap;
+margin-bottom:16px;
+}
+.search-input{
+flex:1;
+min-width:200px;
+background:var(--surface2);
+border:1px solid var(--border);
+border-radius:var(--radius-sm);
+color:var(--text);
+padding:9px 14px;
+font-family:inherit;
+font-size:.88rem;
+outline:none;
+transition:border-color var(--trans);
+}
+.search-input:focus{border-color:var(--accent)}
+.filter-select{
+background:var(--surface2);
+border:1px solid var(--border);
+border-radius:var(--radius-sm);
+color:var(--text);
+padding:9px 14px;
+font-family:inherit;
+font-size:.88rem;
+outline:none;
+cursor:pointer;
+}
+.filter-select option{background:var(--surface2)}
+
+/* ─── ACTIVITY ─── */
+.activity-list{display:flex;flex-direction:column;gap:0}
+.activity-item{
+display:flex;
+align-items:flex-start;
+gap:12px;
+padding:12px 0;
+border-bottom:1px solid var(--border);
+}
+.activity-item:last-child{border-bottom:none}
+.activity-dot{
+width:8px;height:8px;
+border-radius:50%;
+margin-top:6px;
+flex-shrink:0;
+}
+.activity-content{flex:1}
+.activity-text{font-size:.87rem;line-height:1.5}
+.activity-text b{color:var(--text);font-weight:600}
+.activity-meta{font-size:.75rem;color:var(--text3);margin-top:3px}
+
+/* ─── PROFILE ─── */
+.profile-header{
+display:flex;
+align-items:center;
+gap:16px;
+padding:20px;
+background:var(--surface2);
+border-radius:var(--radius-sm);
+margin-bottom:20px;
+}
+.profile-avatar{
+width:56px;height:56px;
+border-radius:50%;
+display:flex;align-items:center;justify-content:center;
+font-size:1.5rem;
+font-weight:700;
+flex-shrink:0;
+}
+.profile-info h2{font-size:1.1rem;font-weight:700}
+.profile-info p{font-size:.82rem;color:var(--text2);margin-top:3px}
+
+/* ─── PERM TABLE ─── */
+.perm-table th:first-child{width:40%}
+.perm-check{text-align:center;font-size:1rem}
+
+/* ─── PAGE HIDDEN ─── */
+.page{display:none}
+.page.active{display:block}
+
+/* ─── GRID ─── */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:900px){
+  .grid-2{grid-template-columns:1fr}
+  .stat-grid{grid-template-columns:repeat(2,1fr)}
+  #sidebar{width:220px}
+  #main{margin-right:220px}
+}
+@media(max-width:640px){
+  :root{--sidebar:0px}
+  #sidebar{transform:translateX(100%);transition:transform var(--trans)}
+  #sidebar.open{transform:translateX(0)}
+  #main{margin-right:0}
+}
+
+/* ─── MISC ─── */
+.empty{
+text-align:center;
+padding:48px 20px;
+color:var(--text3);
+}
+.empty .empty-icon{font-size:3rem;margin-bottom:12px}
+.divider{height:1px;background:var(--border);margin:20px 0}
+.text-danger{color:var(--danger)}
+.text-success{color:var(--success)}
+.text-warn{color:var(--warn)}
+.text-muted{color:var(--text2)}
+.flex{display:flex;align-items:center}
+.flex-between{display:flex;align-items:center;justify-content:space-between}
+.gap-8{gap:8px}
+.gap-12{gap:12px}
+.mb-16{margin-bottom:16px}
+.mb-24{margin-bottom:24px}
+.mt-16{margin-top:16px}
+.full-width{width:100%}
+
+/* Tabs */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--border);margin-bottom:20px}
+.tab-btn{
+background:none;border:none;
+padding:10px 16px;
+font-family:inherit;
+font-size:.87rem;
+font-weight:600;
+color:var(--text2);
+cursor:pointer;
+border-bottom:2px solid transparent;
+transition:all var(--trans);
+margin-bottom:-1px;
+}
+.tab-btn.active{color:var(--accent);border-bottom-color:var(--accent)}
+.tab-btn:hover{color:var(--text)}
+.tab-content{display:none}
+.tab-content.active{display:block}
+
+/* inline edit */
+.editable{
+cursor:pointer;
+border-bottom:1px dashed var(--border2);
+}
+.no-select{user-select:none}
+</style>
+</head>
+<body>
+
+<!-- ─── LOGIN ─── -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <span class="icon">⛏️</span>
+      <h1>لوحة الإدارة</h1>
+      <p>سيرفر Minecraft</p>
+    </div>
+    <div class="login-error" id="login-error">اسم المستخدم أو كلمة المرور غلط</div>
+    <div class="form-group">
+      <label>اسم المستخدم</label>
+      <input type="text" id="inp-user" placeholder="أدخل اسم المستخدم" autocomplete="off">
+    </div>
+    <div class="form-group">
+      <label>كلمة المرور</label>
+      <input type="password" id="inp-pass" placeholder="أدخل كلمة المرور">
+    </div>
+    <button class="btn btn-primary btn-full" onclick="doLogin()">تسجيل الدخول</button>
+  </div>
+</div>
+
+<!-- ─── APP ─── -->
+<div id="app">
+
+  <!-- SIDEBAR -->
+  <aside id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-server" id="sb-server">⛏️ سيرفر Minecraft</div>
+      <div class="sidebar-ip" id="sb-ip">play.server.net</div>
+    </div>
+    <div class="sidebar-user">
+      <div class="sidebar-avatar" id="sb-avatar"></div>
+      <div>
+        <div class="sidebar-uname" id="sb-uname"></div>
+        <div class="sidebar-rank" id="sb-rank"></div>
+      </div>
+    </div>
+    <nav class="sidebar-nav" id="sidebar-nav"></nav>
+    <div class="sidebar-footer">
+      <div class="logout-btn" onclick="doLogout()">
+        <span>🚪</span> تسجيل الخروج
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main id="main">
+    <div class="topbar">
+      <div class="topbar-title" id="topbar-title">الرئيسية</div>
+      <div class="topbar-actions">
+        <button class="btn btn-ghost btn-sm" onclick="exportData()">📤 تصدير البيانات</button>
+      </div>
+    </div>
+    <div class="content">
+
+      <!-- ── HOME ── -->
+      <div class="page active" id="page-home">
+        <div class="stat-grid" id="home-stats"></div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">📋 آخر النشاطات</div>
+            <div class="activity-list" id="home-activity"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">👥 فريق الإدارة</div>
+            <div id="home-staff"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── PLAYERS ── -->
+      <div class="page" id="page-players">
+        <div class="flex-between mb-16">
+          <div class="filter-bar" style="flex:1;margin-bottom:0">
+            <input type="text" class="search-input" id="players-search" placeholder="🔍 بحث عن لاعب..." oninput="renderPlayers()">
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="openModal('modal-add-player')" style="margin-right:10px">+ إضافة لاعب</button>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>اللاعب</th>
+                  <th>المنصة</th>
+                  <th>التحذيرات</th>
+                  <th>الحظر</th>
+                  <th>الميوت</th>
+                  <th>الحالة</th>
+                  <th>إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="players-tbody"></tbody>
+            </table>
+          </div>
+          <div class="empty" id="players-empty" style="display:none">
+            <div class="empty-icon">👤</div>
+            <div>لا يوجد لاعبون في السجل</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── REPORTS ── -->
+      <div class="page" id="page-reports">
+        <div class="flex-between mb-16">
+          <div class="filter-bar" style="flex:1;margin-bottom:0">
+            <input type="text" class="search-input" id="reports-search" placeholder="🔍 بحث..." oninput="renderReports()">
+            <select class="filter-select" id="reports-filter" onchange="renderReports()">
+              <option value="">كل الحالات</option>
+              <option value="open">مفتوح</option>
+              <option value="closed">مغلق</option>
+            </select>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="openModal('modal-add-report')" style="margin-right:10px">+ إضافة بلاغ</button>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>المُبلَّغ عنه</th>
+                  <th>المُبلِّغ</th>
+                  <th>السبب</th>
+                  <th>مرفوع بواسطة</th>
+                  <th>الحالة</th>
+                  <th>التاريخ</th>
+                  <th>إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="reports-tbody"></tbody>
+            </table>
+          </div>
+          <div class="empty" id="reports-empty" style="display:none">
+            <div class="empty-icon">📋</div>
+            <div>لا توجد بلاغات</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── TICKETS ── -->
+      <div class="page" id="page-tickets">
+        <div class="flex-between mb-16">
+          <div class="filter-bar" style="flex:1;margin-bottom:0">
+            <input type="text" class="search-input" id="tickets-search" placeholder="🔍 بحث..." oninput="renderTickets()">
+            <select class="filter-select" id="tickets-filter-type" onchange="renderTickets()">
+              <option value="">كل الأنواع</option>
+              <option value="مساعدة">مساعدة</option>
+              <option value="شكوى">شكوى</option>
+              <option value="اقتراح">اقتراح</option>
+              <option value="باغ">باغ</option>
+              <option value="استئناف حظر">استئناف حظر</option>
+            </select>
+            <select class="filter-select" id="tickets-filter-status" onchange="renderTickets()">
+              <option value="">كل الحالات</option>
+              <option value="open">مفتوح</option>
+              <option value="closed">مغلق</option>
+            </select>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="openModal('modal-add-ticket')" style="margin-right:10px">+ إضافة تذكرة</button>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>اللاعب</th>
+                  <th>النوع</th>
+                  <th>الموضوع</th>
+                  <th>مُعالَج بواسطة</th>
+                  <th>الحالة</th>
+                  <th>التاريخ</th>
+                  <th>إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="tickets-tbody"></tbody>
+            </table>
+          </div>
+          <div class="empty" id="tickets-empty" style="display:none">
+            <div class="empty-icon">🎫</div>
+            <div>لا توجد تذاكر</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── BANS ── -->
+      <div class="page" id="page-bans">
+        <div class="flex-between mb-16">
+          <div class="filter-bar" style="flex:1;margin-bottom:0">
+            <input type="text" class="search-input" id="bans-search" placeholder="🔍 بحث..." oninput="renderBans()">
+            <select class="filter-select" id="bans-filter" onchange="renderBans()">
+              <option value="">الكل</option>
+              <option value="active">نشط</option>
+              <option value="lifted">مرفوع</option>
+              <option value="expired">منتهي</option>
+            </select>
+          </div>
+          <button class="btn btn-danger btn-sm" onclick="openModal('modal-add-ban')" style="margin-right:10px">🔨 حظر لاعب</button>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>اللاعب</th>
+                  <th>النوع</th>
+                  <th>السبب</th>
+                  <th>الدليل</th>
+                  <th>حُظر بواسطة</th>
+                  <th>المدة</th>
+                  <th>الحالة</th>
+                  <th>إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="bans-tbody"></tbody>
+            </table>
+          </div>
+          <div class="empty" id="bans-empty" style="display:none">
+            <div class="empty-icon">🔨</div>
+            <div>لا توجد حظرات</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── WARNS ── -->
+      <div class="page" id="page-warns">
+        <div class="flex-between mb-16">
+          <div class="filter-bar" style="flex:1;margin-bottom:0">
+            <input type="text" class="search-input" id="warns-search" placeholder="🔍 بحث..." oninput="renderWarns()">
+            <select class="filter-select" id="warns-filter" onchange="renderWarns()">
+              <option value="">كل المستويات</option>
+              <option value="خفيف">خفيف</option>
+              <option value="متوسط">متوسط</option>
+              <option value="شديد">شديد</option>
+            </select>
+          </div>
+          <button class="btn btn-warn btn-sm" onclick="openModal('modal-add-warn')" style="margin-right:10px">⚠️ تحذير لاعب</button>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>اللاعب</th>
+                  <th>المستوى</th>
+                  <th>السبب</th>
+                  <th>بواسطة</th>
+                  <th>التاريخ</th>
+                  <th>التحذيرات الكلية</th>
+                </tr>
+              </thead>
+              <tbody id="warns-tbody"></tbody>
+            </table>
+          </div>
+          <div class="empty" id="warns-empty" style="display:none">
+            <div class="empty-icon">⚠️</div>
+            <div>لا توجد تحذيرات</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── MUTES ── -->
+      <div class="page" id="page-mutes">
+        <div class="flex-between mb-16">
+          <div class="filter-bar" style="flex:1;margin-bottom:0">
+            <input type="text" class="search-input" id="mutes-search" placeholder="🔍 بحث..." oninput="renderMutes()">
+            <select class="filter-select" id="mutes-filter" onchange="renderMutes()">
+              <option value="">الكل</option>
+              <option value="active">نشط</option>
+              <option value="expired">منتهي</option>
+            </select>
+          </div>
+          <button class="btn btn-warn btn-sm" onclick="openModal('modal-add-mute')" style="margin-right:10px">🔇 ميوت لاعب</button>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>اللاعب</th>
+                  <th>السبب</th>
+                  <th>المدة (دقيقة)</th>
+                  <th>ينتهي في</th>
+                  <th>بواسطة</th>
+                  <th>الحالة</th>
+                </tr>
+              </thead>
+              <tbody id="mutes-tbody"></tbody>
+            </table>
+          </div>
+          <div class="empty" id="mutes-empty" style="display:none">
+            <div class="empty-icon">🔇</div>
+            <div>لا توجد ميوتات</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── ACCOUNTS ── -->
+      <div class="page" id="page-accounts">
+        <div class="flex-between mb-16">
+          <div></div>
+          <button class="btn btn-primary btn-sm" onclick="openModal('modal-add-account')">+ إضافة حساب إدارة</button>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>المستخدم</th>
+                  <th>الاسم الكامل</th>
+                  <th>الرتبة</th>
+                  <th>تاريخ الإنشاء</th>
+                  <th>إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="accounts-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── PERMISSIONS ── -->
+      <div class="page" id="page-permissions">
+        <div class="card">
+          <div class="card-title">🔐 جدول الصلاحيات</div>
+          <div class="table-wrap">
+            <table class="perm-table">
+              <thead>
+                <tr>
+                  <th>الصلاحية</th>
+                  <th style="text-align:center;color:var(--owner)">Owner</th>
+                  <th style="text-align:center;color:var(--coowner)">Co-Owner</th>
+                  <th style="text-align:center;color:var(--manager)">Manager</th>
+                  <th style="text-align:center;color:var(--admin)">Admin</th>
+                  <th style="text-align:center;color:var(--mod)">Moderator</th>
+                  <th style="text-align:center;color:var(--helper)">Helper</th>
+                </tr>
+              </thead>
+              <tbody id="perms-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── LOG ── -->
+      <div class="page" id="page-log">
+        <div class="filter-bar mb-16">
+          <input type="text" class="search-input" id="log-search" placeholder="🔍 بحث في السجل..." oninput="renderLog()">
+          <select class="filter-select" id="log-filter" onchange="renderLog()">
+            <option value="">كل الأنواع</option>
+            <option value="ban">حظر</option>
+            <option value="unban">رفع حظر</option>
+            <option value="warn">تحذير</option>
+            <option value="mute">ميوت</option>
+            <option value="report">بلاغ</option>
+            <option value="ticket">تذكرة</option>
+            <option value="account">حساب</option>
+            <option value="settings">إعدادات</option>
+          </select>
+          <button class="btn btn-ghost btn-sm" onclick="clearLog()">🗑️ مسح السجل</button>
+        </div>
+        <div class="card">
+          <div class="activity-list" id="log-list"></div>
+          <div class="empty" id="log-empty" style="display:none">
+            <div class="empty-icon">📜</div>
+            <div>السجل فارغ</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── SETTINGS ── -->
+      <div class="page" id="page-settings">
+        <div class="grid-2">
+          <div class="card" id="settings-general-card">
+            <div class="card-title">⚙️ إعدادات السيرفر</div>
+            <div class="form-group">
+              <label>اسم السيرفر</label>
+              <input type="text" id="set-name">
+            </div>
+            <div class="form-group">
+              <label>IP السيرفر (Java)</label>
+              <input type="text" id="set-ip-java">
+            </div>
+            <div class="form-group">
+              <label>IP السيرفر (Bedrock)</label>
+              <input type="text" id="set-ip-bedrock">
+            </div>
+            <div class="form-group">
+              <label>الحد الأقصى للاعبين</label>
+              <input type="number" id="set-maxplayers" min="1">
+            </div>
+            <div class="form-group">
+              <label>عدد التحذيرات قبل الحظر التلقائي</label>
+              <input type="number" id="set-warn-limit" min="1">
+            </div>
+            <div class="form-group">
+              <label>مدة الحظر التلقائي (بالأيام، 0 = دائم)</label>
+              <input type="number" id="set-auto-ban-days" min="0">
+            </div>
+            <button class="btn btn-primary" onclick="saveSettings()">💾 حفظ الإعدادات</button>
+          </div>
+          <div class="card">
+            <div class="card-title">🔑 تغيير كلمة المرور</div>
+            <div class="form-group">
+              <label>كلمة المرور الحالية</label>
+              <input type="password" id="set-oldpass">
+            </div>
+            <div class="form-group">
+              <label>كلمة المرور الجديدة</label>
+              <input type="password" id="set-newpass">
+            </div>
+            <div class="form-group">
+              <label>تأكيد كلمة المرور</label>
+              <input type="password" id="set-confirmpass">
+            </div>
+            <button class="btn btn-primary" onclick="changePassword()">🔑 تغيير كلمة المرور</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── PLAYER PROFILE ── -->
+      <div class="page" id="page-profile">
+        <button class="btn btn-ghost btn-sm mb-16" onclick="navigate('players')">← رجوع للاعبين</button>
+        <div id="profile-content"></div>
+      </div>
+
+    </div><!-- /content -->
+  </main>
+
+</div><!-- /app -->
+
+<!-- ─── TOAST CONTAINER ─── -->
+<div id="toast-container"></div>
+
+<!-- ─── MODALS ─── -->
+
+<!-- Add Player -->
+<div class="modal-overlay" id="modal-add-player" style="display:none">
+  <div class="modal">
+    <div class="modal-header"><h3>➕ إضافة لاعب</h3><button class="modal-close" onclick="closeModal('modal-add-player')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label>اسم اللاعب</label><input type="text" id="ap-name"></div>
+      <div class="form-group">
+        <label>المنصة</label>
+        <select id="ap-platform">
+          <option value="Java">Java</option>
+          <option value="Bedrock">Bedrock</option>
+          <option value="كلاهما">كلاهما</option>
+        </select>
+      </div>
+      <div class="form-group"><label>ملاحظات</label><textarea id="ap-notes"></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-add-player')">إلغاء</button>
+      <button class="btn btn-primary" onclick="addPlayer()">إضافة</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Report -->
+<div class="modal-overlay" id="modal-add-report" style="display:none">
+  <div class="modal">
+    <div class="modal-header"><h3>📋 إضافة بلاغ</h3><button class="modal-close" onclick="closeModal('modal-add-report')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label>المُبلَّغ عنه</label><input type="text" id="ar-target" list="players-datalist"></div>
+      <div class="form-group"><label>المُبلِّغ (اللاعب صاحب البلاغ)</label><input type="text" id="ar-reporter" list="players-datalist"></div>
+      <div class="form-group"><label>السبب</label><input type="text" id="ar-reason"></div>
+      <div class="form-group"><label>الدليل (رابط)</label><input type="text" id="ar-proof" placeholder="https://..."></div>
+      <div class="form-group"><label>تفاصيل إضافية</label><textarea id="ar-details"></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-add-report')">إلغاء</button>
+      <button class="btn btn-primary" onclick="addReport()">رفع البلاغ</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Ticket -->
+<div class="modal-overlay" id="modal-add-ticket" style="display:none">
+  <div class="modal">
+    <div class="modal-header"><h3>🎫 إضافة تذكرة</h3><button class="modal-close" onclick="closeModal('modal-add-ticket')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label>اللاعب</label><input type="text" id="at-player" list="players-datalist"></div>
+      <div class="form-group">
+        <label>النوع</label>
+        <select id="at-type">
+          <option>مساعدة</option><option>شكوى</option><option>اقتراح</option><option>باغ</option><option>استئناف حظر</option>
+        </select>
+      </div>
+      <div class="form-group"><label>الموضوع</label><input type="text" id="at-subject"></div>
+      <div class="form-group"><label>التفاصيل</label><textarea id="at-details"></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-add-ticket')">إلغاء</button>
+      <button class="btn btn-primary" onclick="addTicket()">فتح تذكرة</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Ban -->
+<div class="modal-overlay" id="modal-add-ban" style="display:none">
+  <div class="modal">
+    <div class="modal-header"><h3>🔨 حظر لاعب</h3><button class="modal-close" onclick="closeModal('modal-add-ban')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label>اللاعب</label><input type="text" id="ab-player" list="players-datalist"></div>
+      <div class="form-group">
+        <label>نوع الحظر</label>
+        <select id="ab-type" onchange="toggleBanDuration()">
+          <option value="مؤقت">مؤقت</option>
+          <option value="دائم">دائم</option>
+        </select>
+      </div>
+      <div class="form-group" id="ab-duration-wrap">
+        <label>المدة (بالأيام)</label>
+        <input type="number" id="ab-duration" min="1" value="1">
+      </div>
+      <div class="form-group"><label>السبب</label><input type="text" id="ab-reason"></div>
+      <div class="form-group"><label>الدليل (رابط)</label><input type="text" id="ab-proof" placeholder="https://..."></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-add-ban')">إلغاء</button>
+      <button class="btn btn-danger" onclick="addBan()">تأكيد الحظر</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Warn -->
+<div class="modal-overlay" id="modal-add-warn" style="display:none">
+  <div class="modal">
+    <div class="modal-header"><h3>⚠️ تحذير لاعب</h3><button class="modal-close" onclick="closeModal('modal-add-warn')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label>اللاعب</label><input type="text" id="aw-player" list="players-datalist"></div>
+      <div class="form-group">
+        <label>مستوى التحذير</label>
+        <select id="aw-level">
+          <option value="خفيف">خفيف</option>
+          <option value="متوسط">متوسط</option>
+          <option value="شديد">شديد</option>
+        </select>
+      </div>
+      <div class="form-group"><label>السبب</label><input type="text" id="aw-reason"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-add-warn')">إلغاء</button>
+      <button class="btn btn-warn" onclick="addWarn()">تحذير</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Mute -->
+<div class="modal-overlay" id="modal-add-mute" style="display:none">
+  <div class="modal">
+    <div class="modal-header"><h3>🔇 ميوت لاعب</h3><button class="modal-close" onclick="closeModal('modal-add-mute')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label>اللاعب</label><input type="text" id="am-player" list="players-datalist"></div>
+      <div class="form-group"><label>المدة (بالدقائق)</label><input type="number" id="am-duration" min="1" value="60"></div>
+      <div class="form-group"><label>السبب</label><input type="text" id="am-reason"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-add-mute')">إلغاء</button>
+      <button class="btn btn-warn" onclick="addMute()">ميوت</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Account -->
+<div class="modal-overlay" id="modal-add-account" style="display:none">
+  <div class="modal">
+    <div class="modal-header"><h3>👤 إضافة حساب إدارة</h3><button class="modal-close" onclick="closeModal('modal-add-account')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-group"><label>اسم المستخدم</label><input type="text" id="aa-user"></div>
+      <div class="form-group"><label>الاسم الكامل</label><input type="text" id="aa-name"></div>
+      <div class="form-group"><label>كلمة المرور</label><input type="password" id="aa-pass"></div>
+      <div class="form-group">
+        <label>الرتبة</label>
+        <select id="aa-rank" id="aa-rank"></select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-add-account')">إلغاء</button>
+      <button class="btn btn-primary" onclick="addAccount()">إضافة الحساب</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Account -->
+<div class="modal-overlay" id="modal-edit-account" style="display:none">
+  <div class="modal">
+    <div class="modal-header"><h3>✏️ تعديل الحساب</h3><button class="modal-close" onclick="closeModal('modal-edit-account')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="ea-id">
+      <div class="form-group"><label>الاسم الكامل</label><input type="text" id="ea-name"></div>
+      <div class="form-group"><label>كلمة المرور الجديدة (اتركها فارغة للإبقاء)</label><input type="password" id="ea-pass"></div>
+      <div class="form-group"><label>الرتبة</label><select id="ea-rank"></select></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-edit-account')">إلغاء</button>
+      <button class="btn btn-primary" onclick="saveEditAccount()">حفظ</button>
+    </div>
+  </div>
+</div>
+
+<!-- View Ticket -->
+<div class="modal-overlay" id="modal-view-ticket" style="display:none">
+  <div class="modal" style="max-width:560px">
+    <div class="modal-header"><h3>🎫 تفاصيل التذكرة</h3><button class="modal-close" onclick="closeModal('modal-view-ticket')">✕</button></div>
+    <div class="modal-body" id="modal-view-ticket-body"></div>
+    <div class="modal-footer" id="modal-view-ticket-footer"></div>
+  </div>
+</div>
+
+<!-- View Report -->
+<div class="modal-overlay" id="modal-view-report" style="display:none">
+  <div class="modal" style="max-width:560px">
+    <div class="modal-header"><h3>📋 تفاصيل البلاغ</h3><button class="modal-close" onclick="closeModal('modal-view-report')">✕</button></div>
+    <div class="modal-body" id="modal-view-report-body"></div>
+    <div class="modal-footer" id="modal-view-report-footer"></div>
+  </div>
+</div>
+
+<!-- Players Datalist -->
+<datalist id="players-datalist"></datalist>
+
+<script>
+// ══════════════════════════════════════════════════════
+//  CONSTANTS & DATA
+// ══════════════════════════════════════════════════════
+const RANKS = {
+  owner:   {name:'Owner',   level:130, color:'var(--owner)',   badge:'badge-owner',   icon:'👑'},
+  coowner: {name:'Co-Owner',level:120, color:'var(--coowner)', badge:'badge-coowner', icon:'💎'},
+  manager: {name:'Manager', level:110, color:'var(--manager)', badge:'badge-manager', icon:'🔵'},
+  admin:   {name:'Admin',   level:100, color:'var(--admin)',   badge:'badge-admin',   icon:'🟢'},
+  mod:     {name:'Moderator',level:90, color:'var(--mod)',     badge:'badge-mod',     icon:'🟠'},
+  helper:  {name:'Helper',  level:80,  color:'var(--helper)',  badge:'badge-helper',  icon:'⚫'},
+};
+
+const PERMS = [
+  {label:'إدارة إعدادات السيرفر',     owner:true, coowner:false,manager:false,admin:false,mod:false,helper:false},
+  {label:'إضافة/حذف حسابات الإدارة', owner:true, coowner:true, manager:false,admin:false,mod:false,helper:false},
+  {label:'تعديل رتب الإدارة',         owner:true, coowner:true, manager:false,admin:false,mod:false,helper:false},
+  {label:'حظر دائم',                   owner:true, coowner:true, manager:true, admin:false,mod:false,helper:false},
+  {label:'رفع الحظر الدائم',          owner:true, coowner:true, manager:true, admin:false,mod:false,helper:false},
+  {label:'إدارة الموديريتر والهيلبر', owner:true, coowner:true, manager:true, admin:false,mod:false,helper:false},
+  {label:'حظر مؤقت',                   owner:true, coowner:true, manager:true, admin:true, mod:false,helper:false},
+  {label:'رفع الحظر المؤقت',          owner:true, coowner:true, manager:true, admin:false,mod:false,helper:false},
+  {label:'مراجعة البلاغات',           owner:true, coowner:true, manager:true, admin:true, mod:false,helper:false},
+  {label:'إضافة بلاغ',               owner:true, coowner:true, manager:true, admin:true, mod:true, helper:false},
+  {label:'إغلاق البلاغات',            owner:true, coowner:true, manager:true, admin:true, mod:true, helper:false},
+  {label:'تحذير لاعب',               owner:true, coowner:true, manager:true, admin:true, mod:true, helper:false},
+  {label:'ميوت لاعب',                 owner:true, coowner:true, manager:true, admin:true, mod:true, helper:false},
+  {label:'إغلاق التذاكر',            owner:true, coowner:true, manager:true, admin:true, mod:true, helper:true},
+  {label:'إضافة تذكرة',              owner:true, coowner:true, manager:true, admin:true, mod:true, helper:true},
+  {label:'عرض السجل الكامل',         owner:true, coowner:true, manager:true, admin:true, mod:false,helper:false},
+  {label:'تصدير البيانات',           owner:true, coowner:true, manager:true, admin:false,mod:false,helper:false},
+];
+
+const NAV_ITEMS = [
+  {id:'home',        icon:'🏠', label:'الرئيسية',       section:'عام',        minLevel:80},
+  {id:'players',     icon:'👥', label:'اللاعبون',       section:'عام',        minLevel:80},
+  {id:'reports',     icon:'📋', label:'البلاغات',       section:'إدارة',      minLevel:90},
+  {id:'tickets',     icon:'🎫', label:'التذاكر',        section:'إدارة',      minLevel:80},
+  {id:'bans',        icon:'🔨', label:'الحظر',          section:'إدارة',      minLevel:90},
+  {id:'warns',       icon:'⚠️', label:'التحذيرات',      section:'إدارة',      minLevel:90},
+  {id:'mutes',       icon:'🔇', label:'الميوت',         section:'إدارة',      minLevel:90},
+  {id:'accounts',    icon:'👤', label:'الحسابات',       section:'النظام',     minLevel:120},
+  {id:'permissions', icon:'🔐', label:'الصلاحيات',      section:'النظام',     minLevel:80},
+  {id:'log',         icon:'📜', label:'السجل',          section:'النظام',     minLevel:90},
+  {id:'settings',    icon:'⚙️', label:'الإعدادات',      section:'النظام',     minLevel:80},
+];
+
+// ══════════════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════════════
+let db = {};
+let currentUser = null;
+let currentPage = 'home';
+let viewProfileId = null;
+
+function loadDB(){
+  const saved = localStorage.getItem('mc_panel_db');
+  if(saved){
+    db = JSON.parse(saved);
+  } else {
+    db = {
+      settings:{
+        serverName:'سيرفر Minecraft',
+        ipJava:'play.server.net',
+        ipBedrock:'pe.server.net',
+        maxPlayers:100,
+        warnLimit:3,
+        autoBanDays:7,
+      },
+      accounts:[
+        {id:'acc_owner',username:'owner',password:'admin123',fullname:'الأونر',rank:'owner',createdAt:Date.now()},
+      ],
+      players:[],
+      reports:[],
+      tickets:[],
+      bans:[],
+      warns:[],
+      mutes:[],
+      log:[],
+    };
+    saveDB();
+  }
+}
+
+function saveDB(){
+  localStorage.setItem('mc_panel_db',JSON.stringify(db));
+}
+
+function genId(prefix){
+  return prefix+'_'+Date.now()+'_'+Math.random().toString(36).slice(2,7);
+}
+
+// ══════════════════════════════════════════════════════
+//  AUTH
+// ══════════════════════════════════════════════════════
+function doLogin(){
+  const u = document.getElementById('inp-user').value.trim();
+  const p = document.getElementById('inp-pass').value;
+  const acc = db.accounts.find(a=>a.username===u && a.password===p);
+  if(!acc){
+    document.getElementById('login-error').style.display='block';
+    return;
+  }
+  currentUser = acc;
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('app').style.display='flex';
+  initApp();
+}
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'){
+    if(document.getElementById('login-screen').style.display!=='none') doLogin();
+  }
+});
+
+function doLogout(){
+  currentUser=null;
+  document.getElementById('app').style.display='none';
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('inp-user').value='';
+  document.getElementById('inp-pass').value='';
+  document.getElementById('login-error').style.display='none';
+}
+
+// ══════════════════════════════════════════════════════
+//  APP INIT
+// ══════════════════════════════════════════════════════
+function initApp(){
+  updateSidebar();
+  buildNav();
+  buildPermsTable();
+  loadSettingsForm();
+  updatePlayersDatalist();
+  navigate('home');
+}
+
+function getMyLevel(){
+  return RANKS[currentUser.rank].level;
+}
+
+function canDo(minLevel){
+  return getMyLevel()>=minLevel;
+}
+
+// ══════════════════════════════════════════════════════
+//  SIDEBAR
+// ══════════════════════════════════════════════════════
+function updateSidebar(){
+  const r=RANKS[currentUser.rank];
+  const av=document.getElementById('sb-avatar');
+  av.textContent=currentUser.fullname[0]||currentUser.username[0];
+  av.style.background=r.color;
+  av.style.color='var(--bg)';
+  document.getElementById('sb-uname').textContent=currentUser.fullname||currentUser.username;
+  const rankEl=document.getElementById('sb-rank');
+  rankEl.textContent=r.icon+' '+r.name;
+  rankEl.style.color=r.color;
+  document.getElementById('sb-server').textContent='⛏️ '+db.settings.serverName;
+  document.getElementById('sb-ip').textContent=db.settings.ipJava;
+}
+
+function buildNav(){
+  const nav=document.getElementById('sidebar-nav');
+  nav.innerHTML='';
+  let lastSection='';
+  NAV_ITEMS.forEach(item=>{
+    if(getMyLevel()<item.minLevel) return;
+    if(item.section!==lastSection){
+      const s=document.createElement('div');
+      s.className='nav-section';
+      s.textContent=item.section;
+      nav.appendChild(s);
+      lastSection=item.section;
+    }
+    const el=document.createElement('div');
+    el.className='nav-item';
+    el.id='nav-'+item.id;
+    el.innerHTML=`<span class="nav-icon">${item.icon}</span><span>${item.label}</span>`;
+    el.onclick=()=>navigate(item.id);
+    nav.appendChild(el);
+  });
+}
+
+// ══════════════════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════════════════
+function navigate(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  currentPage=page;
+  const pg=document.getElementById('page-'+page);
+  if(pg) pg.classList.add('active');
+  const nav=document.getElementById('nav-'+page);
+  if(nav) nav.classList.add('active');
+  const pageNames={
+    home:'الرئيسية',players:'اللاعبون',reports:'البلاغات',
+    tickets:'التذاكر',bans:'الحظر',warns:'التحذيرات',
+    mutes:'الميوت',accounts:'الحسابات',permissions:'الصلاحيات',
+    log:'السجل',settings:'الإعدادات',profile:'ملف اللاعب'
+  };
+  document.getElementById('topbar-title').textContent=pageNames[page]||page;
+  if(page==='home') renderHome();
+  else if(page==='players') renderPlayers();
+  else if(page==='reports') renderReports();
+  else if(page==='tickets') renderTickets();
+  else if(page==='bans') renderBans();
+  else if(page==='warns') renderWarns();
+  else if(page==='mutes') renderMutes();
+  else if(page==='accounts') renderAccounts();
+  else if(page==='log') renderLog();
+  else if(page==='profile') renderProfile();
+}
+
+// ══════════════════════════════════════════════════════
+//  HOME
+// ══════════════════════════════════════════════════════
+function renderHome(){
+  const activeBans=db.bans.filter(b=>b.status==='active').length;
+  const openReports=db.reports.filter(r=>r.status==='open').length;
+  const openTickets=db.tickets.filter(t=>t.status==='open').length;
+  const staff=db.accounts.length;
+  const allWarns=db.warns.length;
+  const activeMutes=db.mutes.filter(m=>isMuteActive(m)).length;
+
+  const stats=[
+    {label:'اللاعبون المسجلون',value:db.players.length,icon:'👥',cls:'blue'},
+    {label:'البلاغات المفتوحة',value:openReports,icon:'📋',cls:'warn'},
+    {label:'الحظرات النشطة',value:activeBans,icon:'🔨',cls:'red'},
+    {label:'التذاكر المفتوحة',value:openTickets,icon:'🎫',cls:'purple'},
+    {label:'إجمالي التحذيرات',value:allWarns,icon:'⚠️',cls:'warn'},
+    {label:'الميوتات النشطة',value:activeMutes,icon:'🔇',cls:'gray'},
+    {label:'فريق الإدارة',value:staff,icon:'🛡️',cls:'green'},
+  ];
+
+  document.getElementById('home-stats').innerHTML=stats.map(s=>`
+    <div class="stat-card ${s.cls}">
+      <div class="stat-icon">${s.icon}</div>
+      <div class="stat-value">${s.value}</div>
+      <div class="stat-label">${s.label}</div>
+    </div>
+  `).join('');
+
+  const activity=document.getElementById('home-activity');
+  const recent=[...db.log].reverse().slice(0,10);
+  if(!recent.length){
+    activity.innerHTML='<div class="empty" style="padding:24px 0"><div class="empty-icon">📋</div><div>لا توجد نشاطات</div></div>';
+  } else {
+    activity.innerHTML=recent.map(l=>`
+      <div class="activity-item">
+        <div class="activity-dot" style="background:${logColor(l.type)}"></div>
+        <div class="activity-content">
+          <div class="activity-text">${l.text}</div>
+          <div class="activity-meta">${formatDate(l.at)} • ${l.by}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  const staffEl=document.getElementById('home-staff');
+  staffEl.innerHTML=db.accounts.map(a=>{
+    const r=RANKS[a.rank];
+    return `<div class="activity-item">
+      <div class="sidebar-avatar" style="background:${r.color};color:var(--bg);width:32px;height:32px;font-size:.9rem;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0">${(a.fullname||a.username)[0]}</div>
+      <div class="activity-content">
+        <div class="activity-text"><b>${a.fullname||a.username}</b> <span class="text-muted">(${a.username})</span></div>
+        <div class="activity-meta"><span class="${r.badge} badge">${r.name}</span></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function logColor(type){
+  const m={ban:'var(--danger)',unban:'var(--success)',warn:'var(--warn)',mute:'var(--mod)',report:'var(--info)',ticket:'var(--coowner)',account:'var(--manager)',settings:'var(--text3)'};
+  return m[type]||'var(--text3)';
+}
+
+// ══════════════════════════════════════════════════════
+//  PLAYERS
+// ══════════════════════════════════════════════════════
+function renderPlayers(){
+  const q=document.getElementById('players-search').value.toLowerCase();
+  let list=db.players.filter(p=>!q||p.name.toLowerCase().includes(q));
+  const tbody=document.getElementById('players-tbody');
+  document.getElementById('players-empty').style.display=list.length?'none':'block';
+  tbody.innerHTML=list.map(p=>{
+    const warns=db.warns.filter(w=>w.player===p.name).length;
+    const bans=db.bans.filter(b=>b.player===p.name&&b.status==='active').length;
+    const mutes=db.mutes.filter(m=>m.player===p.name&&isMuteActive(m)).length;
+    return `<tr>
+      <td><b>${p.name}</b></td>
+      <td><span class="badge badge-info">${p.platform}</span></td>
+      <td>${warns>0?`<span class="badge badge-warn">⚠️ ${warns}</span>`:'<span class="text-muted">0</span>'}</td>
+      <td>${bans>0?`<span class="badge badge-danger">🔨 ${bans}</span>`:'<span class="text-muted">0</span>'}</td>
+      <td>${mutes>0?`<span class="badge badge-warn">🔇 ${mutes}</span>`:'<span class="text-muted">0</span>'}</td>
+      <td>${bans>0?'<span class="badge badge-danger">محظور</span>':'<span class="badge badge-success">نشط</span>'}</td>
+      <td>
+        <button class="btn btn-ghost btn-xs" onclick="viewProfile('${p.id}')">👤 ملف</button>
+        <button class="btn btn-danger btn-xs" onclick="deletePlayer('${p.id}')">حذف</button>
+      </td>
+    </tr>`;
+  }).join('');
+  updatePlayersDatalist();
+}
+
+function addPlayer(){
+  const name=document.getElementById('ap-name').value.trim();
+  const platform=document.getElementById('ap-platform').value;
+  const notes=document.getElementById('ap-notes').value.trim();
+  if(!name) return toast('أدخل اسم اللاعب','warn');
+  if(db.players.find(p=>p.name.toLowerCase()===name.toLowerCase())) return toast('اللاعب موجود مسبقاً','warn');
+  const p={id:genId('plr'),name,platform,notes,createdAt:Date.now()};
+  db.players.push(p);
+  addLog('account','أضاف اللاعب **'+name+'**');
+  saveDB();
+  closeModal('modal-add-player');
+  document.getElementById('ap-name').value='';
+  document.getElementById('ap-notes').value='';
+  renderPlayers();
+  toast('تم إضافة اللاعب '+name,'success');
+}
+
+function deletePlayer(id){
+  if(!confirm('هل أنت متأكد من حذف هذا اللاعب؟')) return;
+  const p=db.players.find(x=>x.id===id);
+  db.players=db.players.filter(x=>x.id!==id);
+  saveDB();
+  renderPlayers();
+  toast('تم حذف اللاعب','success');
+}
+
+function updatePlayersDatalist(){
+  document.getElementById('players-datalist').innerHTML=
+    db.players.map(p=>`<option value="${p.name}">`).join('');
+}
+
+function viewProfile(id){
+  viewProfileId=id;
+  navigate('profile');
+}
+
+function renderProfile(){
+  const p=db.players.find(x=>x.id===viewProfileId);
+  if(!p){document.getElementById('profile-content').innerHTML='<div class="empty">اللاعب غير موجود</div>';return;}
+  const warns=db.warns.filter(w=>w.player===p.name);
+  const bans=db.bans.filter(b=>b.player===p.name);
+  const mutes=db.mutes.filter(m=>m.player===p.name);
+  const reports=db.reports.filter(r=>r.target===p.name);
+  const r=RANKS[currentUser.rank];
+  document.getElementById('profile-content').innerHTML=`
+    <div class="profile-header">
+      <div class="profile-avatar" style="background:var(--surface3);color:var(--text)">${p.name[0].toUpperCase()}</div>
+      <div class="profile-info">
+        <h2>${p.name}</h2>
+        <p>المنصة: ${p.platform} • مسجل منذ ${formatDate(p.createdAt)}</p>
+        ${p.notes?`<p class="text-muted" style="margin-top:4px">${p.notes}</p>`:''}
+      </div>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab(this,'tab-warns')">⚠️ التحذيرات (${warns.length})</button>
+      <button class="tab-btn" onclick="switchTab(this,'tab-bans')">🔨 الحظر (${bans.length})</button>
+      <button class="tab-btn" onclick="switchTab(this,'tab-mutes')">🔇 الميوت (${mutes.length})</button>
+      <button class="tab-btn" onclick="switchTab(this,'tab-reports')">📋 البلاغات (${reports.length})</button>
+    </div>
+    <div class="tab-content active" id="tab-warns">
+      ${warns.length?`<div class="card"><div class="table-wrap"><table><thead><tr><th>المستوى</th><th>السبب</th><th>بواسطة</th><th>التاريخ</th></tr></thead><tbody>${warns.map(w=>`<tr><td><span class="badge ${w.level==='شديد'?'badge-danger':w.level==='متوسط'?'badge-warn':'badge-gray'}">${w.level}</span></td><td>${w.reason}</td><td>${w.by}</td><td>${formatDate(w.at)}</td></tr>`).join('')}</tbody></table></div></div>`:'<div class="empty"><div class="empty-icon">✅</div><div>لا توجد تحذيرات</div></div>'}
+    </div>
+    <div class="tab-content" id="tab-bans">
+      ${bans.length?`<div class="card"><div class="table-wrap"><table><thead><tr><th>النوع</th><th>السبب</th><th>بواسطة</th><th>الحالة</th><th>التاريخ</th></tr></thead><tbody>${bans.map(b=>`<tr><td>${b.type}</td><td>${b.reason}</td><td>${b.by}</td><td><span class="badge ${b.status==='active'?'badge-danger':b.status==='lifted'?'badge-success':'badge-gray'}">${b.status==='active'?'نشط':b.status==='lifted'?'مرفوع':'منتهي'}</span></td><td>${formatDate(b.at)}</td></tr>`).join('')}</tbody></table></div></div>`:'<div class="empty"><div class="empty-icon">✅</div><div>لا توجد حظرات</div></div>'}
+    </div>
+    <div class="tab-content" id="tab-mutes">
+      ${mutes.length?`<div class="card"><div class="table-wrap"><table><thead><tr><th>السبب</th><th>المدة</th><th>بواسطة</th><th>الحالة</th></tr></thead><tbody>${mutes.map(m=>`<tr><td>${m.reason}</td><td>${m.duration} دقيقة</td><td>${m.by}</td><td><span class="badge ${isMuteActive(m)?'badge-warn':'badge-gray'}">${isMuteActive(m)?'نشط':'منتهي'}</span></td></tr>`).join('')}</tbody></table></div></div>`:'<div class="empty"><div class="empty-icon">✅</div><div>لا توجد ميوتات</div></div>'}
+    </div>
+    <div class="tab-content" id="tab-reports">
+      ${reports.length?`<div class="card"><div class="table-wrap"><table><thead><tr><th>السبب</th><th>بواسطة</th><th>الحالة</th><th>التاريخ</th></tr></thead><tbody>${reports.map(r=>`<tr><td>${r.reason}</td><td>${r.reporter}</td><td><span class="badge ${r.status==='open'?'badge-warn':'badge-gray'}">${r.status==='open'?'مفتوح':'مغلق'}</span></td><td>${formatDate(r.at)}</td></tr>`).join('')}</tbody></table></div></div>`:'<div class="empty"><div class="empty-icon">✅</div><div>لا توجد بلاغات</div></div>'}
+    </div>
+  `;
+}
+
+function switchTab(btn,tabId){
+  btn.closest('.page, .modal-body').querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  btn.closest('.page, .modal-body').querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(tabId).classList.add('active');
+}
+
+// ══════════════════════════════════════════════════════
+//  REPORTS
+// ══════════════════════════════════════════════════════
+function renderReports(){
+  const q=document.getElementById('reports-search').value.toLowerCase();
+  const f=document.getElementById('reports-filter').value;
+  let list=db.reports.filter(r=>
+    (!q||r.target.toLowerCase().includes(q)||r.reason.toLowerCase().includes(q)||r.reporter.toLowerCase().includes(q))&&
+    (!f||r.status===f)
+  );
+  const tbody=document.getElementById('reports-tbody');
+  document.getElementById('reports-empty').style.display=list.length?'none':'block';
+  tbody.innerHTML=list.slice().reverse().map((r,i)=>`
+    <tr>
+      <td class="text-muted">#${db.reports.indexOf(r)+1}</td>
+      <td><b>${r.target}</b></td>
+      <td>${r.reporter}</td>
+      <td>${r.reason}</td>
+      <td>${r.by}</td>
+      <td><span class="badge ${r.status==='open'?'badge-warn':'badge-gray'}">${r.status==='open'?'مفتوح':'مغلق'}</span></td>
+      <td>${formatDate(r.at)}</td>
+      <td>
+        <button class="btn btn-ghost btn-xs" onclick="viewReport('${r.id}')">👁 عرض</button>
+        ${r.status==='open'&&canDo(90)?`<button class="btn btn-success btn-xs" onclick="closeReport('${r.id}')">✓ إغلاق</button>`:''}
+      </td>
+    </tr>
+  `).join('');
+}
+
+function addReport(){
+  const target=document.getElementById('ar-target').value.trim();
+  const reporter=document.getElementById('ar-reporter').value.trim();
+  const reason=document.getElementById('ar-reason').value.trim();
+  const proof=document.getElementById('ar-proof').value.trim();
+  const details=document.getElementById('ar-details').value.trim();
+  if(!target||!reason) return toast('أدخل اسم اللاعب والسبب','warn');
+  const r={id:genId('rpt'),target,reporter,reason,proof,details,status:'open',by:currentUser.username,at:Date.now()};
+  db.reports.push(r);
+  addLog('report','رفع بلاغ على **'+target+'** بسبب '+reason);
+  saveDB();
+  closeModal('modal-add-report');
+  ['ar-target','ar-reporter','ar-reason','ar-proof','ar-details'].forEach(id=>document.getElementById(id).value='');
+  renderReports();
+  toast('تم رفع البلاغ','success');
+}
+
+function closeReport(id){
+  const r=db.reports.find(x=>x.id===id);
+  if(!r) return;
+  r.status='closed';
+  r.closedBy=currentUser.username;
+  r.closedAt=Date.now();
+  addLog('report','أغلق بلاغ على **'+r.target+'**');
+  saveDB();
+  renderReports();
+  toast('تم إغلاق البلاغ','success');
+}
+
+function viewReport(id){
+  const r=db.reports.find(x=>x.id===id);
+  if(!r) return;
+  document.getElementById('modal-view-report-body').innerHTML=`
+    <div class="form-group">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div><label class="text-muted" style="display:block;font-size:.78rem;margin-bottom:4px">المُبلَّغ عنه</label><b>${r.target}</b></div>
+        <div><label class="text-muted" style="display:block;font-size:.78rem;margin-bottom:4px">المُبلِّغ</label><b>${r.reporter}</b></div>
+      </div>
+    </div>
+    <div class="form-group"><label class="text-muted" style="display:block;font-size:.78rem;margin-bottom:4px">السبب</label>${r.reason}</div>
+    ${r.proof?`<div class="form-group"><label class="text-muted" style="display:block;font-size:.78rem;margin-bottom:4px">الدليل</label><a href="${r.proof}" target="_blank" style="color:var(--accent)">${r.proof}</a></div>`:''}
+    ${r.details?`<div class="form-group"><label class="text-muted" style="display:block;font-size:.78rem;margin-bottom:4px">التفاصيل</label>${r.details}</div>`:''}
+    <div style="display:flex;gap:16px;font-size:.82rem;color:var(--text2)">
+      <span>📅 ${formatDate(r.at)}</span>
+      <span>👤 رُفع بواسطة: ${r.by}</span>
+      <span class="badge ${r.status==='open'?'badge-warn':'badge-gray'}">${r.status==='open'?'مفتوح':'مغلق'}</span>
+    </div>
+  `;
+  document.getElementById('modal-view-report-footer').innerHTML=`
+    <button class="btn btn-ghost" onclick="closeModal('modal-view-report')">إغلاق</button>
+    ${r.status==='open'&&canDo(90)?`<button class="btn btn-success" onclick="closeReport('${r.id}');closeModal('modal-view-report')">✓ إغلاق البلاغ</button>`:''}
+  `;
+  openModal('modal-view-report');
+}
+
+// ══════════════════════════════════════════════════════
+//  TICKETS
+// ══════════════════════════════════════════════════════
+function renderTickets(){
+  const q=document.getElementById('tickets-search').value.toLowerCase();
+  const ft=document.getElementById('tickets-filter-type').value;
+  const fs=document.getElementById('tickets-filter-status').value;
+  let list=db.tickets.filter(t=>
+    (!q||t.player.toLowerCase().includes(q)||t.subject.toLowerCase().includes(q))&&
+    (!ft||t.type===ft)&&
+    (!fs||t.status===fs)
+  );
+  const tbody=document.getElementById('tickets-tbody');
+  document.getElementById('tickets-empty').style.display=list.length?'none':'block';
+  const typeColor={مساعدة:'badge-info',شكوى:'badge-danger',اقتراح:'badge-success',باغ:'badge-warn','استئناف حظر':'badge-coowner'};
+  tbody.innerHTML=list.slice().reverse().map(t=>`
+    <tr>
+      <td class="text-muted">#${db.tickets.indexOf(t)+1}</td>
+      <td><b>${t.player}</b></td>
+      <td><span class="badge ${typeColor[t.type]||'badge-gray'}">${t.type}</span></td>
+      <td>${t.subject}</td>
+      <td>${t.handledBy||'<span class="text-muted">—</span>'}</td>
+      <td><span class="badge ${t.status==='open'?'badge-warn':'badge-gray'}">${t.status==='open'?'مفتوح':'مغلق'}</span></td>
+      <td>${formatDate(t.at)}</td>
+      <td>
+        <button class="btn btn-ghost btn-xs" onclick="viewTicket('${t.id}')">👁 عرض</button>
+        ${t.status==='open'&&canDo(80)?`<button class="btn btn-success btn-xs" onclick="closeTicket('${t.id}')">✓ إغلاق</button>`:''}
+      </td>
+    </tr>
+  `).join('');
+}
+
+function addTicket(){
+  const player=document.getElementById('at-player').value.trim();
+  const type=document.getElementById('at-type').value;
+  const subject=document.getElementById('at-subject').value.trim();
+  const details=document.getElementById('at-details').value.trim();
+  if(!player||!subject) return toast('أدخل اسم اللاعب والموضوع','warn');
+  const t={id:genId('tkt'),player,type,subject,details,status:'open',by:currentUser.username,at:Date.now(),handledBy:null};
+  db.tickets.push(t);
+  addLog('ticket','فتح تذكرة لـ **'+player+'** ('+type+')');
+  saveDB();
+  closeModal('modal-add-ticket');
+  ['at-player','at-subject','at-details'].forEach(id=>document.getElementById(id).value='');
+  renderTickets();
+  toast('تم فتح التذكرة','success');
+}
+
+function closeTicket(id){
+  const t=db.tickets.find(x=>x.id===id);
+  if(!t) return;
+  t.status='closed';
+  t.handledBy=currentUser.username;
+  t.closedAt=Date.now();
+  addLog('ticket','أغلق تذكرة لـ **'+t.player+'**');
+  saveDB();
+  renderTickets();
+  toast('تم إغلاق التذكرة','success');
+}
+
+function viewTicket(id){
+  const t=db.tickets.find(x=>x.id===id);
+  if(!t) return;
+  const typeColor={مساعدة:'badge-info',شكوى:'badge-danger',اقتراح:'badge-success',باغ:'badge-warn','استئناف حظر':'badge-coowner'};
+  document.getElementById('modal-view-ticket-body').innerHTML=`
+    <div class="form-group">
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px">
+        <span class="badge ${typeColor[t.type]||'badge-gray'}">${t.type}</span>
+        <span class="badge ${t.status==='open'?'badge-warn':'badge-gray'}">${t.status==='open'?'مفتوح':'مغلق'}</span>
+      </div>
+      <label class="text-muted" style="display:block;font-size:.78rem;margin-bottom:4px">اللاعب</label><b>${t.player}</b>
+    </div>
+    <div class="form-group"><label class="text-muted" style="display:block;font-size:.78rem;margin-bottom:4px">الموضوع</label><b>${t.subject}</b></div>
+    ${t.details?`<div class="form-group"><label class="text-muted" style="display:block;font-size:.78rem;margin-bottom:4px">التفاصيل</label>${t.details}</div>`:''}
+    <div style="font-size:.82rem;color:var(--text2)">📅 ${formatDate(t.at)} • فُتح بواسطة: ${t.by}${t.handledBy?' • أُغلق بواسطة: '+t.handledBy:''}</div>
+  `;
+  document.getElementById('modal-view-ticket-footer').innerHTML=`
+    <button class="btn btn-ghost" onclick="closeModal('modal-view-ticket')">إغلاق</button>
+    ${t.status==='open'&&canDo(80)?`<button class="btn btn-success" onclick="closeTicket('${t.id}');closeModal('modal-view-ticket')">✓ إغلاق التذكرة</button>`:''}
+  `;
+  openModal('modal-view-ticket');
+}
+
+// ══════════════════════════════════════════════════════
+//  BANS
+// ══════════════════════════════════════════════════════
+function renderBans(){
+  const q=document.getElementById('bans-search').value.toLowerCase();
+  const f=document.getElementById('bans-filter').value;
+  // update expired
+  db.bans.forEach(b=>{
+    if(b.status==='active'&&b.type==='مؤقت'&&b.endsAt&&Date.now()>b.endsAt) b.status='expired';
+  });
+  let list=db.bans.filter(b=>
+    (!q||b.player.toLowerCase().includes(q)||b.reason.toLowerCase().includes(q))&&
+    (!f||b.status===f)
+  );
+  const tbody=document.getElementById('bans-tbody');
+  document.getElementById('bans-empty').style.display=list.length?'none':'block';
+  tbody.innerHTML=list.slice().reverse().map(b=>`
+    <tr>
+      <td><b>${b.player}</b></td>
+      <td><span class="badge ${b.type==='دائم'?'badge-danger':'badge-warn'}">${b.type}</span></td>
+      <td>${b.reason}</td>
+      <td>${b.proof?`<a href="${b.proof}" target="_blank" style="color:var(--accent);font-size:.82rem">رابط</a>`:'—'}</td>
+      <td>${b.by}</td>
+      <td>${b.type==='دائم'?'<span class="text-muted">دائم</span>':(b.endsAt?formatDate(b.endsAt):'—')}</td>
+      <td><span class="badge ${b.status==='active'?'badge-danger':b.status==='lifted'?'badge-success':'badge-gray'}">${b.status==='active'?'نشط':b.status==='lifted'?'مرفوع':'منتهي'}</span></td>
+      <td>
+        ${b.status==='active'&&canLiftBan(b)?`<button class="btn btn-success btn-xs" onclick="liftBan('${b.id}')">🔓 رفع الحظر</button>`:''}
+      </td>
+    </tr>
+  `).join('');
+}
+
+function canLiftBan(b){
+  const myLvl=getMyLevel();
+  if(b.type==='دائم') return myLvl>=110;
+  return myLvl>=110;
+}
+
+function toggleBanDuration(){
+  const t=document.getElementById('ab-type').value;
+  document.getElementById('ab-duration-wrap').style.display=t==='دائم'?'none':'block';
+}
+
+function addBan(){
+  if(!canDo(90)) return toast('ليس لديك صلاحية','error');
+  const player=document.getElementById('ab-player').value.trim();
+  const type=document.getElementById('ab-type').value;
+  const reason=document.getElementById('ab-reason').value.trim();
+  const proof=document.getElementById('ab-proof').value.trim();
+  if(!player||!reason) return toast('أدخل اسم اللاعب والسبب','warn');
+  if(type==='دائم'&&!canDo(110)) return toast('الحظر الدائم يحتاج رتبة Manager أو أعلى','error');
+  // check rank
+  const targetAcc=db.accounts.find(a=>a.username===player||a.fullname===player);
+  if(targetAcc&&RANKS[targetAcc.rank].level>=getMyLevel()) return toast('لا يمكنك حظر شخص رتبته مساوية أو أعلى','error');
+
+  let endsAt=null;
+  if(type==='مؤقت'){
+    const days=parseInt(document.getElementById('ab-duration').value)||1;
+    endsAt=Date.now()+days*24*60*60*1000;
+  }
+  const b={id:genId('ban'),player,type,reason,proof,status:'active',by:currentUser.username,at:Date.now(),endsAt};
+  db.bans.push(b);
+  addLog('ban',`حظر **${player}** (${type}) بسبب: ${reason}`);
+  saveDB();
+  closeModal('modal-add-ban');
+  ['ab-player','ab-reason','ab-proof'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('ab-type').value='مؤقت';
+  document.getElementById('ab-duration').value='1';
+  document.getElementById('ab-duration-wrap').style.display='block';
+  renderBans();
+  toast('تم حظر اللاعب '+player,'success');
+}
+
+function liftBan(id){
+  if(!canDo(110)) return toast('ليس لديك صلاحية لرفع الحظر','error');
+  const b=db.bans.find(x=>x.id===id);
+  if(!b) return;
+  b.status='lifted';
+  b.liftedBy=currentUser.username;
+  b.liftedAt=Date.now();
+  addLog('unban','رفع حظر **'+b.player+'**');
+  saveDB();
+  renderBans();
+  toast('تم رفع الحظر عن '+b.player,'success');
+}
+
+// ══════════════════════════════════════════════════════
+//  WARNS
+// ══════════════════════════════════════════════════════
+function renderWarns(){
+  const q=document.getElementById('warns-search').value.toLowerCase();
+  const f=document.getElementById('warns-filter').value;
+  let list=db.warns.filter(w=>
+    (!q||w.player.toLowerCase().includes(q)||w.reason.toLowerCase().includes(q))&&
+    (!f||w.level===f)
+  );
+  const tbody=document.getElementById('warns-tbody');
+  document.getElementById('warns-empty').style.display=list.length?'none':'block';
+  tbody.innerHTML=list.slice().reverse().map(w=>{
+    const total=db.warns.filter(x=>x.player===w.player).length;
+    return `<tr>
+      <td><b>${w.player}</b></td>
+      <td><span class="badge ${w.level==='شديد'?'badge-danger':w.level==='متوسط'?'badge-warn':'badge-gray'}">${w.level}</span></td>
+      <td>${w.reason}</td>
+      <td>${w.by}</td>
+      <td>${formatDate(w.at)}</td>
+      <td><span class="badge ${total>=db.settings.warnLimit?'badge-danger':'badge-info'}">${total} / ${db.settings.warnLimit}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+function addWarn(){
+  if(!canDo(90)) return toast('ليس لديك صلاحية','error');
+  const player=document.getElementById('aw-player').value.trim();
+  const level=document.getElementById('aw-level').value;
+  const reason=document.getElementById('aw-reason').value.trim();
+  if(!player||!reason) return toast('أدخل اسم اللاعب والسبب','warn');
+  const targetAcc=db.accounts.find(a=>a.username===player||a.fullname===player);
+  if(targetAcc&&RANKS[targetAcc.rank].level>=getMyLevel()) return toast('لا يمكنك تحذير شخص رتبته مساوية أو أعلى','error');
+
+  const w={id:genId('wrn'),player,level,reason,by:currentUser.username,at:Date.now()};
+  db.warns.push(w);
+  addLog('warn',`حذّر **${player}** (${level}) بسبب: ${reason}`);
+
+  // auto ban
+  const totalWarns=db.warns.filter(x=>x.player===player).length;
+  if(totalWarns>=db.settings.warnLimit){
+    const days=db.settings.autoBanDays;
+    const endsAt=days>0?Date.now()+days*24*60*60*1000:null;
+    const autoBan={id:genId('ban'),player,type:days>0?'مؤقت':'دائم',reason:'حظر تلقائي: تجاوز حد التحذيرات ('+totalWarns+')',proof:'',status:'active',by:'النظام',at:Date.now(),endsAt};
+    db.bans.push(autoBan);
+    addLog('ban',`حظر تلقائي لـ **${player}** (تجاوز حد التحذيرات)`);
+    toast(`⚠️ تم حظر ${player} تلقائياً (تجاوز ${totalWarns} تحذيرات)`,'warn');
+  }
+
+  saveDB();
+  closeModal('modal-add-warn');
+  ['aw-player','aw-reason'].forEach(id=>document.getElementById(id).value='');
+  renderWarns();
+  toast('تم تحذير اللاعب '+player,'success');
+}
+
+// ══════════════════════════════════════════════════════
+//  MUTES
+// ══════════════════════════════════════════════════════
+function isMuteActive(m){
+  return Date.now()<m.endsAt;
+}
+
+function renderMutes(){
+  const q=document.getElementById('mutes-search').value.toLowerCase();
+  const f=document.getElementById('mutes-filter').value;
+  let list=db.mutes.filter(m=>{
+    const active=isMuteActive(m);
+    return (!q||m.player.toLowerCase().includes(q)||m.reason.toLowerCase().includes(q))&&
+      (!f||(f==='active'&&active)||(f==='expired'&&!active));
+  });
+  const tbody=document.getElementById('mutes-tbody');
+  document.getElementById('mutes-empty').style.display=list.length?'none':'block';
+  tbody.innerHTML=list.slice().reverse().map(m=>`
+    <tr>
+      <td><b>${m.player}</b></td>
+      <td>${m.reason}</td>
+      <td>${m.duration} دقيقة</td>
+      <td>${formatDate(m.endsAt)}</td>
+      <td>${m.by}</td>
+      <td><span class="badge ${isMuteActive(m)?'badge-warn':'badge-gray'}">${isMuteActive(m)?'نشط':'منتهي'}</span></td>
+    </tr>
+  `).join('');
+}
+
+function addMute(){
+  if(!canDo(90)) return toast('ليس لديك صلاحية','error');
+  const player=document.getElementById('am-player').value.trim();
+  const duration=parseInt(document.getElementById('am-duration').value)||60;
+  const reason=document.getElementById('am-reason').value.trim();
+  if(!player||!reason) return toast('أدخل اسم اللاعب والسبب','warn');
+  const targetAcc=db.accounts.find(a=>a.username===player||a.fullname===player);
+  if(targetAcc&&RANKS[targetAcc.rank].level>=getMyLevel()) return toast('لا يمكنك ميوت شخص رتبته مساوية أو أعلى','error');
+  const m={id:genId('mut'),player,duration,reason,by:currentUser.username,at:Date.now(),endsAt:Date.now()+duration*60*1000};
+  db.mutes.push(m);
+  addLog('mute',`ميوت **${player}** لمدة ${duration} دقيقة`);
+  saveDB();
+  closeModal('modal-add-mute');
+  ['am-player','am-reason'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('am-duration').value='60';
+  renderMutes();
+  toast('تم ميوت اللاعب '+player,'success');
+}
+
+// ══════════════════════════════════════════════════════
+//  ACCOUNTS
+// ══════════════════════════════════════════════════════
+function renderAccounts(){
+  const tbody=document.getElementById('accounts-tbody');
+  tbody.innerHTML=db.accounts.map(a=>{
+    const r=RANKS[a.rank];
+    const isMe=a.id===currentUser.id;
+    const canEdit=getMyLevel()>r.level||isMe;
+    const canDelete=!isMe&&getMyLevel()>r.level&&a.rank!=='owner';
+    return `<tr>
+      <td><b>${a.username}</b>${isMe?' <span class="badge badge-info">أنا</span>':''}</td>
+      <td>${a.fullname||'—'}</td>
+      <td><span class="badge ${r.badge}">${r.icon} ${r.name}</span></td>
+      <td>${formatDate(a.createdAt)}</td>
+      <td>
+        ${canEdit?`<button class="btn btn-ghost btn-xs" onclick="openEditAccount('${a.id}')">✏️ تعديل</button>`:''}
+        ${canDelete?`<button class="btn btn-danger btn-xs" onclick="deleteAccount('${a.id}')">حذف</button>`:''}
+      </td>
+    </tr>`;
+  }).join('');
+
+  // populate rank selects
+  populateRankSelects();
+}
+
+function populateRankSelects(){
+  const myLvl=getMyLevel();
+  const opts=Object.entries(RANKS)
+    .filter(([k,v])=>v.level<myLvl||(k===currentUser.rank))
+    .map(([k,v])=>`<option value="${k}">${v.name}</option>`).join('');
+  document.getElementById('aa-rank').innerHTML=opts;
+  document.getElementById('ea-rank').innerHTML=opts;
+}
+
+function addAccount(){
+  if(!canDo(120)) return toast('ليس لديك صلاحية','error');
+  const username=document.getElementById('aa-user').value.trim();
+  const fullname=document.getElementById('aa-name').value.trim();
+  const password=document.getElementById('aa-pass').value;
+  const rank=document.getElementById('aa-rank').value;
+  if(!username||!password) return toast('أدخل اسم المستخدم وكلمة المرور','warn');
+  if(db.accounts.find(a=>a.username===username)) return toast('اسم المستخدم موجود مسبقاً','warn');
+  if(RANKS[rank].level>=getMyLevel()) return toast('لا يمكنك إنشاء حساب برتبة أعلى أو مساوية لك','error');
+  const a={id:genId('acc'),username,fullname,password,rank,createdAt:Date.now()};
+  db.accounts.push(a);
+  addLog('account','أنشأ حساب جديد لـ **'+username+'** برتبة '+RANKS[rank].name);
+  saveDB();
+  closeModal('modal-add-account');
+  ['aa-user','aa-name','aa-pass'].forEach(id=>document.getElementById(id).value='');
+  renderAccounts();
+  toast('تم إنشاء الحساب','success');
+}
+
+function openEditAccount(id){
+  const a=db.accounts.find(x=>x.id===id);
+  if(!a) return;
+  document.getElementById('ea-id').value=id;
+  document.getElementById('ea-name').value=a.fullname||'';
+  document.getElementById('ea-pass').value='';
+  populateRankSelects();
+  document.getElementById('ea-rank').value=a.rank;
+  openModal('modal-edit-account');
+}
+
+function saveEditAccount(){
+  const id=document.getElementById('ea-id').value;
+  const a=db.accounts.find(x=>x.id===id);
+  if(!a) return;
+  if(RANKS[a.rank].level>=getMyLevel()&&a.id!==currentUser.id) return toast('لا يمكنك تعديل هذا الحساب','error');
+  const newRank=document.getElementById('ea-rank').value;
+  if(RANKS[newRank].level>=getMyLevel()&&a.id!==currentUser.id) return toast('لا يمكنك تعيين هذه الرتبة','error');
+  a.fullname=document.getElementById('ea-name').value.trim();
+  const np=document.getElementById('ea-pass').value;
+  if(np) a.password=np;
+  a.rank=newRank;
+  addLog('account','عدّل حساب **'+a.username+'**');
+  saveDB();
+  if(a.id===currentUser.id){currentUser=a;updateSidebar();}
+  closeModal('modal-edit-account');
+  renderAccounts();
+  toast('تم حفظ التعديلات','success');
+}
+
+function deleteAccount(id){
+  const a=db.accounts.find(x=>x.id===id);
+  if(!a) return;
+  if(a.rank==='owner') return toast('لا يمكن حذف حساب الأونر','error');
+  if(RANKS[a.rank].level>=getMyLevel()) return toast('لا يمكنك حذف هذا الحساب','error');
+  if(!confirm('هل أنت متأكد من حذف الحساب؟')) return;
+  db.accounts=db.accounts.filter(x=>x.id!==id);
+  addLog('account','حذف حساب **'+a.username+'**');
+  saveDB();
+  renderAccounts();
+  toast('تم حذف الحساب','success');
+}
+
+// ══════════════════════════════════════════════════════
+//  PERMISSIONS TABLE
+// ══════════════════════════════════════════════════════
+function buildPermsTable(){
+  const tbody=document.getElementById('perms-tbody');
+  tbody.innerHTML=PERMS.map(p=>`
+    <tr>
+      <td>${p.label}</td>
+      <td class="perm-check">${p.owner?'<span style="color:var(--success)">✓</span>':'<span style="color:var(--border2)">✕</span>'}</td>
+      <td class="perm-check">${p.coowner?'<span style="color:var(--success)">✓</span>':'<span style="color:var(--border2)">✕</span>'}</td>
+      <td class="perm-check">${p.manager?'<span style="color:var(--success)">✓</span>':'<span style="color:var(--border2)">✕</span>'}</td>
+      <td class="perm-check">${p.admin?'<span style="color:var(--success)">✓</span>':'<span style="color:var(--border2)">✕</span>'}</td>
+      <td class="perm-check">${p.mod?'<span style="color:var(--success)">✓</span>':'<span style="color:var(--border2)">✕</span>'}</td>
+      <td class="perm-check">${p.helper?'<span style="color:var(--success)">✓</span>':'<span style="color:var(--border2)">✕</span>'}</td>
+    </tr>
+  `).join('');
+}
+
+// ══════════════════════════════════════════════════════
+//  LOG
+// ══════════════════════════════════════════════════════
+function addLog(type,text){
+  db.log.push({id:genId('log'),type,text,by:currentUser.username,at:Date.now()});
+  if(db.log.length>500) db.log=db.log.slice(-500);
+}
+
+function renderLog(){
+  const q=document.getElementById('log-search').value.toLowerCase();
+  const f=document.getElementById('log-filter').value;
+  let list=[...db.log].filter(l=>
+    (!q||l.text.toLowerCase().includes(q)||l.by.toLowerCase().includes(q))&&
+    (!f||l.type===f)
+  ).reverse();
+  const el=document.getElementById('log-list');
+  document.getElementById('log-empty').style.display=list.length?'none':'block';
+  el.innerHTML=list.map(l=>`
+    <div class="activity-item">
+      <div class="activity-dot" style="background:${logColor(l.type)}"></div>
+      <div class="activity-content">
+        <div class="activity-text">${l.text.replace(/\*\*(.*?)\*\*/g,'<b>$1</b>')}</div>
+        <div class="activity-meta">${formatDate(l.at)} • ${l.by} • <span class="badge badge-gray" style="font-size:.7rem">${l.type}</span></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function clearLog(){
+  if(!canDo(110)) return toast('ليس لديك صلاحية','error');
+  if(!confirm('هل تريد مسح السجل كاملاً؟')) return;
+  db.log=[];
+  saveDB();
+  renderLog();
+  toast('تم مسح السجل','success');
+}
+
+// ══════════════════════════════════════════════════════
+//  SETTINGS
+// ══════════════════════════════════════════════════════
+function loadSettingsForm(){
+  const s=db.settings;
+  document.getElementById('set-name').value=s.serverName;
+  document.getElementById('set-ip-java').value=s.ipJava;
+  document.getElementById('set-ip-bedrock').value=s.ipBedrock;
+  document.getElementById('set-maxplayers').value=s.maxPlayers;
+  document.getElementById('set-warn-limit').value=s.warnLimit;
+  document.getElementById('set-auto-ban-days').value=s.autoBanDays;
+  // hide server settings if not owner/coowner
+  document.getElementById('settings-general-card').style.display=canDo(120)?'block':'none';
+}
+
+function saveSettings(){
+  if(!canDo(120)) return toast('ليس لديك صلاحية','error');
+  db.settings.serverName=document.getElementById('set-name').value.trim()||'سيرفر Minecraft';
+  db.settings.ipJava=document.getElementById('set-ip-java').value.trim();
+  db.settings.ipBedrock=document.getElementById('set-ip-bedrock').value.trim();
+  db.settings.maxPlayers=parseInt(document.getElementById('set-maxplayers').value)||100;
+  db.settings.warnLimit=parseInt(document.getElementById('set-warn-limit').value)||3;
+  db.settings.autoBanDays=parseInt(document.getElementById('set-auto-ban-days').value)||0;
+  addLog('settings','عدّل إعدادات السيرفر');
+  saveDB();
+  updateSidebar();
+  toast('تم حفظ الإعدادات','success');
+}
+
+function changePassword(){
+  const old=document.getElementById('set-oldpass').value;
+  const nw=document.getElementById('set-newpass').value;
+  const cf=document.getElementById('set-confirmpass').value;
+  if(!old||!nw||!cf) return toast('أكمل جميع الحقول','warn');
+  if(currentUser.password!==old) return toast('كلمة المرور الحالية غلط','error');
+  if(nw!==cf) return toast('كلمة المرور الجديدة غير متطابقة','error');
+  if(nw.length<6) return toast('كلمة المرور يجب أن تكون 6 أحرف على الأقل','warn');
+  const acc=db.accounts.find(a=>a.id===currentUser.id);
+  acc.password=nw;
+  currentUser.password=nw;
+  saveDB();
+  ['set-oldpass','set-newpass','set-confirmpass'].forEach(id=>document.getElementById(id).value='');
+  toast('تم تغيير كلمة المرور','success');
+}
+
+// ══════════════════════════════════════════════════════
+//  EXPORT
+// ══════════════════════════════════════════════════════
+function exportData(){
+  if(!canDo(110)) return toast('ليس لديك صلاحية لتصدير البيانات','error');
+  const data=JSON.stringify(db,null,2);
+  const blob=new Blob([data],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download='minecraft-panel-backup-'+new Date().toISOString().slice(0,10)+'.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('تم تصدير البيانات','success');
+}
+
+// ══════════════════════════════════════════════════════
+//  MODALS
+// ══════════════════════════════════════════════════════
+function openModal(id){
+  document.getElementById(id).style.display='flex';
+}
+function closeModal(id){
+  document.getElementById(id).style.display='none';
+}
+// close on overlay click
+document.querySelectorAll('.modal-overlay').forEach(o=>{
+  o.addEventListener('click',e=>{if(e.target===o) o.style.display='none';});
+});
+
+// ══════════════════════════════════════════════════════
+//  TOAST
+// ══════════════════════════════════════════════════════
+function toast(msg,type='info'){
+  const icons={success:'✅',error:'❌',warn:'⚠️',info:'ℹ️'};
+  const el=document.createElement('div');
+  el.className=`toast ${type}`;
+  el.innerHTML=`<span>${icons[type]||'ℹ️'}</span><span>${msg}</span>`;
+  document.getElementById('toast-container').appendChild(el);
+  setTimeout(()=>el.remove(),3500);
+}
+
+// ══════════════════════════════════════════════════════
+//  HELPERS
+// ══════════════════════════════════════════════════════
+function formatDate(ts){
+  if(!ts) return '—';
+  const d=new Date(ts);
+  return d.toLocaleDateString('ar-SA',{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+}
+
+// ══════════════════════════════════════════════════════
+//  BOOT
+// ══════════════════════════════════════════════════════
+loadDB();
+</script>
+</body>
+</html>
